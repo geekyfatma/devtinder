@@ -1,22 +1,39 @@
-const express  = require("express");
+
+require('dotenv').config();
+
+const express = require("express");
+
+
+const connectDB = require("./config/database");
+const User = require("./model/user");
 const app = express();
-// this is on;y jalde get user
-app.get("/user", (req, res) =>{
-    res.send({firstname: "fatima", lastname: "khan"})
-})
-app.post("/user", (req, res) =>{
-    res.send("Data sucessfully saved to the databse")
+
+app.post("/signup", async (req, res) => {
+   
+    // craeting a new instance of the user model
+    const user = new User({
+        firstName : "Virat",
+        lastName : "Kholi",
+        email:"kholi@gmail.com",
+        password:"kholi@123"
+    })
+   try{
+    await user.save()// this function remaiss panding unitill the suers is save 
+    res.send("user created suceesfully")
+   }catch(err){
+    res.status(400).send("user creattion failed")
+   }
 })
 
-app.delete("/user", (req, res) =>{
-    res.send("Data suceesfully deleted from the databse")
+connectDB()
+.then(() => {
+    console.log("Database connected etablished");
+    app.listen(3000, () => {
+        console.log("server is susessfully listining on port 3000");
+    });
 })
-app.use("/test", (req, res) =>{
-    res.send("hello from the server")
-})
-// app.use("/", (req, res) =>{
-//     res.send("hello from fatima")
-// })
-app.listen(3000, () =>{
-    console.log("server is running on port 3000")
-})
+.catch((err) => {
+    console.log("Database connection failed", err);
+});
+
+
