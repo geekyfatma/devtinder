@@ -15,9 +15,13 @@ app.post("/signup", async (req, res) => {
    try{
     await user.save()// this function remaiss panding unitill the suers is save 
     res.send("user created suceesfully")
-   }catch(err){
-    res.status(400).send("user creattion failed")
-   }
+   }catch(err) {
+    console.log(err);
+    res.status(400).send({
+        message: "User creation failed",
+        error: err.message
+    });
+}
 });
 //get user by email
 // Get user by email
@@ -26,15 +30,15 @@ app.get("/user", async (req, res) => {
 
     try {
         const user = await User.find({ emailId: userEmail });
-        if(user.lenth === 0){
-            res.status(404).send("user not found")
+
+        if (user.length === 0) {
+            return res.status(404).send("User not found");
         }
-        else{
-            res.send(user);
-        }
-        
+
+        res.send(user);
+
     } catch (err) {
-        res.status(400).send("Something went wrong");
+        res.status(400).send("Something went wrong: " + err.message);
     }
 });
 //feed api gert/feed - get all the users from the databse
@@ -64,13 +68,25 @@ app.delete("/user", async (req, res) => {
     }
 });
 //update a user from the databse 
-app.patch("/user", async (req, res) => {
+app.patch("/user/:userId", async (req, res) => {
 
-    const userId = req.body.userId;
+    const userId = req.params?.userId;
     const data = req.body;
+   
 
     try {
-
+        const ALLOWED_UPDATE = [
+           "photoUrl","about", "gender" , "age", "skills"
+          ]
+          const isUpdatedAllowed = Object.keys(data).every((k) =>
+              ALLOWED_UPDATE.includes(k)
+          )
+          if(!isUpdatedAllowed){
+             throw new Error("Invalid updates! Only photoUrl, about, gender, age and skills can be updated.")
+          }
+          if (data.skills && data.skills.length > 10) {
+            throw new Error("Skills cannot exceed 10 items");
+        }
         const user = await User.findByIdAndUpdate(
             userId,
             data,
