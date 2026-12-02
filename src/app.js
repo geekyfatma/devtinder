@@ -1,27 +1,74 @@
 
 require('dotenv').config();
-
 const express = require("express");
-
-
 const connectDB = require("./config/database");
 const User = require("./model/user");
+const { validatSingupData } = require("./utils/validator");
+const bcrypt = require("bcrypt");
 const app = express();
 app.use(express.json())
+
 app.post("/signup", async (req, res) => {
-// console.log(req.body, "singup api is called")
-    // craeting a new instance of the user model
-    const user = new User(req.body)
-   try{
-    await user.save()// this function remaiss panding unitill the suers is save 
-    res.send("user created suceesfully")
-   }catch(err) {
-    console.log(err);
-    res.status(400).send({
-        message: "User creation failed",
-        error: err.message
-    });
-}
+    try {
+        // Step 1: Validate signup data
+        validatSingupData(req);
+
+        // Step 2: Get data
+        const { firstName, lastName, emailId, password } = req.body;
+
+        // Step 3: Hash password
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        // Step 4: Create user
+        const user = new User({
+            firstName,
+            lastName,
+            emailId,
+            password: passwordHash
+        });
+
+        // Step 5: Save user
+        await user.save();
+
+        res.status(201).send("User created successfully");
+
+    } catch (err) {
+        console.log(err);
+        res.status(400).send({
+            message: "User creation failed",
+            error: err.message
+        });
+    }
+});
+
+app.post("/login", async (req, res) => {
+    try {
+        const { emailId, password } = req.body;
+
+        if (!emailId || !password) {
+            return res.status(400).send("Email and password are required");
+        }
+
+        const user = await User.findOne({ emailId });
+
+        if (!user) {
+            return res.status(401).send("Invalid email or password");
+        }
+
+        const isValidPassword = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isValidPassword) {
+            return res.status(401).send("Invalid email or password");
+        }
+
+        res.status(200).send("Login successful");
+
+    } catch (err) {
+        res.status(500).send("Something went wrong: " + err.message);
+    }
 });
 //get user by email
 // Get user by email
