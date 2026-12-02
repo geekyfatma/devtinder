@@ -5,7 +5,9 @@ const userSchema = new mongoose.Schema({
 
     firstName: {
         type: String,
-        required: true
+        required: true,
+        minLength:4,
+        maaxLength:20
     },
 
     lastName: {
@@ -13,21 +15,46 @@ const userSchema = new mongoose.Schema({
     },
 
     emailId: {
-        type: String
+        type: String,
+        required: true,
+        unique:true,
+        lowercase:true,
+        trim:true
     },
 
     password: {
-        type: String
+        type: String,
+        required:true
     },
 
     age: {
-        type: Number
+        type: Number,
+        min:18,
+    
     },
 
     gender: {
-        type: String
+        type: String,
+       Validate(value){
+        if(!['male', 'female', 'other'].includes(value.toLowerCase())) {
+            throw new Error('Gender must be either male, female, or other');
+        }
+       }
+    },
+    photoUrl:{
+        type:String,
+
+    },
+    about:{
+        type:String,
+        default:"This is default about the user"
+    },
+    skills:{
+        type: [String]
     }
 
+}, {
+   timestamps:true
 });
 
 const User = mongoose.model('User', userSchema);
