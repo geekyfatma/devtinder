@@ -5,8 +5,11 @@ const connectDB = require("./config/database");
 const User = require("./model/user");
 const { validatSingupData } = require("./utils/validator");
 const bcrypt = require("bcrypt");
+const cookieParser = require('cookie-parser');
+const jwt = require('jsonwebtoken');
 const app = express();
 app.use(express.json())
+app.use(cookieParser())
 
 app.post("/signup", async (req, res) => {
     try {
@@ -63,11 +66,45 @@ app.post("/login", async (req, res) => {
         if (!isValidPassword) {
             return res.status(401).send("Invalid email or password");
         }
-
+          // create a JWT TOKEN 
+          // AND THE TOKEN TO COOKIEAND SEND  THE RESPONESE BACK TO THE USER
+          const token = await jwt.sign({ userId: user._id },  "DEV@Tinder$790");
+           console.log(token)
+        res.cookie("token", token)
         res.status(200).send("Login successful");
 
     } catch (err) {
         res.status(500).send("Something went wrong: " + err.message);
+    }
+});
+
+app.get("/profile", async (req, res) => {
+    try {
+        const cookies = req.cookies;
+        const { token } = cookies;
+
+
+        if (!token) {
+            return res.status(401).send("Token not found");
+        }
+
+        const decodedMessage = jwt.verify(
+            token,
+            "DEV@Tinder$790"
+        );
+
+        const { userId } = decodedMessage;
+        if(!userId){
+            throw new Error("Invalid token: userId not found in token payload");
+        }
+    
+        const user = await User.findById(userId);
+        res.status(200).send(user);
+
+        // return res.status(200).send(decodedMessage);
+
+    } catch (err) {
+        return res.status(401).send("Invalid Token");
     }
 });
 //get user by email
