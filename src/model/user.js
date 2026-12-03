@@ -1,17 +1,22 @@
 
-const mongoose = require('mongoose');
-const validator = require('validator');
+const mongoose = require("mongoose");
+const validator = require("validator");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
 const userSchema = new mongoose.Schema({
 
     firstName: {
         type: String,
         required: true,
-        minLength:4,
-        maaxLength:20
+        minLength: 4,
+        maxLength: 20,
+        trim: true
     },
 
     lastName: {
-        type: String
+        type: String,
+        trim: true
     },
 
     emailId: {
@@ -20,9 +25,8 @@ const userSchema = new mongoose.Schema({
         unique: true,
         lowercase: true,
         trim: true,
-    
         validate: {
-            validator: function(value) {
+            validator: function (value) {
                 return validator.isEmail(value);
             },
             message: props => `${props.value} is not a valid email address!`
@@ -31,51 +35,76 @@ const userSchema = new mongoose.Schema({
 
     password: {
         type: String,
-        required:true,
-        validate: {
-            validator: function(value) {
-                return validator.isStrongPassword(value);
-            },
-            message: props => `${props.value} Enter a strong password`
-        }
+        required: true
     },
 
     age: {
         type: Number,
-        min:18,
-    
+        min: 18
     },
 
     gender: {
         type: String,
-       Validate(value){
-        if(!['male', 'female', 'other'].includes(value.toLowerCase())) {
-            throw new Error('Gender must be either male, female, or other');
+        lowercase: true,
+        enum: {
+            values: ["male", "female", "other"],
+            message: "Gender must be male, female, or other"
         }
-       }
     },
-    photoUrl:{
-        type:String,
-        validate: {
-            validator: function(value) {
-                return validator.isURL(value);
-            },
-            message: props => `${props.value} is not a valid Url address!`
-        }
 
+    photoUrl: {
+        type: String,
+        validate: {
+            validator: function (value) {
+                return !value || validator.isURL(value);
+            },
+            message: props => `${props.value} is not a valid URL!`
+        }
     },
-    about:{
-        type:String,
-        default:"This is default about the user"
+
+    about: {
+        type: String,
+        default: "This is default about the user"
     },
-    skills:{
-        type: [String]
+
+    skills: {
+        type: [String],
+        validate: {
+            validator: function (value) {
+                return value.length <= 10;
+            },
+            message: "Skills cannot exceed 10 items"
+        }
     }
 
 }, {
-   timestamps:true
+    timestamps: true
 });
 
-const User = mongoose.model('User', userSchema);
+
+// Generate JWT Token
+userSchema.methods.getJWT = function () {
+
+    return jwt.sign(
+        { userId: this._id },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    );
+
+};
+
+
+// Verify Password
+userSchema.methods.verifyPassword = async function (passwordInputByUser) {
+
+    return await bcrypt.compare(
+        passwordInputByUser,
+        this.password
+    );
+
+};
+
+
+const User = mongoose.model("User", userSchema);
 
 module.exports = User;
