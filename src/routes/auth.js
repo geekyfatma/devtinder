@@ -77,4 +77,10 @@ if (!isValidPassword) {
         res.status(500).send("Something went wrong: " + err.message);
     }
 });
+authRouter.post("/logout",  async (req, res) => {
+    res.cookie("token" , null, {
+        expires: new Date(Date.now())
+    });
+    res.status(200).send("Logout successful");
+});
 module.exports = authRouter;
