@@ -5,7 +5,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 const userSchema = new mongoose.Schema({
-
+      
     firstName: {
         type: String,
         required: true,
@@ -23,6 +23,7 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
+        index:true,
         lowercase: true,
         trim: true,
         validate: {
@@ -48,8 +49,16 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         enum: {
             values: ["male", "female", "other"],
-            message: "Gender must be male, female, or other"
-        }
+            enum: {
+                values: ["male", "female", "other"],
+                message: "{VALUE} is not a valid gender"
+            },
+        },
+        // validator(value){
+        //     if(!["male", "female", "other"].includes(value)){
+        //         throw new Error(`${value} is not a valid gender`);
+        //     }
+        // }
     },
 
     photoUrl: {
