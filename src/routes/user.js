@@ -86,6 +86,7 @@ userRouter.get("/user/feed", userAuth, async(req, res) =>{
 
             res.json({data:users})
           
+            
 
        }
        catch(err){

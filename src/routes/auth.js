@@ -71,7 +71,7 @@ if (!isValidPassword) {
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax"
         });
-        return res.status(200).send("Login successful");
+        return res.status(200).send(user);
 
     } catch (err) {
         res.status(500).send("Something went wrong: " + err.message);
