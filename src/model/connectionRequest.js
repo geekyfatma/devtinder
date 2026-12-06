@@ -4,7 +4,7 @@ const connectionRequestSchema = new mongoose.Schema({
     //sender and reciver 
     fromUserId:{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
+        ref: 'User',//refrence to the user collection
         required: true
     },
      toUserId:{
