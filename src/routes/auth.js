@@ -51,7 +51,10 @@ authRouter.post("/login", async (req, res) => {
         });
 
         if (!user) {
-            return res.status(401).send("Invalid email or password");
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
         }
 
         const isValidPassword = await user.verifyPassword(password);
@@ -74,7 +77,12 @@ if (!isValidPassword) {
         return res.status(200).send(user);
 
     } catch (err) {
-        res.status(500).send("Something went wrong: " + err.message);
+        console.error("Login Error:", err);
+    
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
     }
 });
 authRouter.post("/logout",  async (req, res) => {
